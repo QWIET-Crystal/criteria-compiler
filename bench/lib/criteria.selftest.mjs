@@ -264,5 +264,27 @@ const TEXT = [
   check('没有 required：仍按耦合证据判算', decided.verdict === '算', decided.verdict);
 }
 
+// ── scope：范围外 ≠ 拿不准 ────────────────────────────────────────────────
+{
+  const criteria = [
+    { id: 'material', kind: 'any', required: true, scope: true, terms: ['covalent organic framework'] },
+    { id: 'object', kind: 'any', required: true, terms: ['hydrogen peroxide'] },
+  ];
+  // 沾边：确实产 H2O2，但不是 COF —— 这是「范围外」，不是「疑似」
+  const related = 'A carbon nitride produced hydrogen peroxide under light.';
+  const d1 = decide(criteria, related, { title: 't', abstract: related });
+  check('scope：只满足非范围条件 → 不算（范围外）', d1.verdict === '不算', d1.verdict);
+  check('scope：理由要说清是范围外', /范围外/.test(d1.verdictBasis), d1.verdictBasis);
+
+  // 两条都满足 → 算
+  const inside = 'A covalent organic framework produced hydrogen peroxide.';
+  check('scope：范围条件满足 → 继续按准入判', decide(criteria, inside, { title: 't', abstract: inside }).verdict === '算');
+
+  // 范围满足、但对象不满足 → 疑似（可能是同族但不是这个产物）
+  const noObj = 'A covalent organic framework for CO2 reduction.';
+  const d3 = decide(criteria, noObj, { title: 't', abstract: noObj });
+  check('scope：范围满足但对象缺失 → 疑似', d3.verdict === '疑似', d3.verdict);
+}
+
 console.log(`\n${passed} 通过 / ${failed} 失败`);
 process.exit(failed ? 1 : 0);

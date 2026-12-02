@@ -26,7 +26,8 @@
     "probe": "node bench/run.mjs --probe",
     "audit": "node bench/term-audit.mjs",
     "audit:note": "node bench/note-audit.mjs",
-    "type": "node bench/type.mjs"
+    "type": "node bench/type.mjs",
+    "should-not-match": "node bench/should-not-match.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

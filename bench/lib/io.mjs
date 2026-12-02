@@ -133,7 +133,14 @@ export function parseCsv(text) {
 
 export const csvEscape = (value) => `"${String(value ?? '').replace(/"/g, "'")}"`;
 
-/** 版本号最大的一份。第一版叫 draft.json，之后 draft-v2.json… */
+/**
+ * 版本号最大的一份。第一版叫 draft.json，之后 draft-v2.json…
+ *
+ * 约定：**文件名里的版本号就是历史顺序**。为了守住这条约定，
+ * `start --into` 重新起草一个已有包时不会覆盖 draft.json，而是写 draft-v{N+1}。
+ * （曾经它会覆盖 v1，于是一个 11 月的 draft-v2 会在版本序上「赢过」今天新写的 v1——
+ *  工具读的是旧判据，现象是「判据明明改了、行为没变」，极难查。）
+ */
 export function latestArtifact(dir, base, ext) {
   if (!fs.existsSync(dir)) return null;
   let best = null;

@@ -299,7 +299,9 @@ async function criteriaCheck(criteriaPath, pack, positives) {
   } else if (missed) {
     console.log(`  ⚠️ 漏 ${missed} 篇。看一眼上面每条的原因，判断是判据太窄，还是这几篇确实特殊。`);
   } else {
-    console.log('  ✅ 全部认出。但这只说明它没把已知的丢掉；会不会乱认「不算」的，要另测。');
+    console.log('  ✅ 全部认出。但这只说明它没把已知的丢掉。');
+  console.log('     会不会把不该算的认成算，另测：');
+  console.log(`       node bench/should-not-match.mjs --pack ${path.basename(PACK_DIR)} --works <一批「肯定不该算」的题录>`);
   }
 
   // 三类原因指向三种完全不同的动作。占比最高的那类，就是现在该做的事。

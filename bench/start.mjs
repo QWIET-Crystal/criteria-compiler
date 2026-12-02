@@ -350,7 +350,7 @@ async function main() {
     // 两个必要条件：纳排标准是「产 H2O2 + 涉及 COF」。
     // 注意它们和 core-any 的分工：core-any 是「像不像这个题目」，required 是「在不在范围内」。
     ...(MATERIAL_TERMS.length
-      ? [{ id: 'material', kind: 'any', required: true, terms: MATERIAL_TERMS, note: '必要条件：必须涉及 COF 骨架（姊妹体系不算）' }]
+      ? [{ id: 'material', kind: 'any', required: true, scope: true, terms: MATERIAL_TERMS, note: '范围条件：必须涉及 COF 骨架。不满足 = 不属于本综述，不是「拿不准」' }]
       : []),
     ...(OBJECT_TERMS.length
       ? [{ id: 'object', kind: 'any', required: true, terms: OBJECT_TERMS, note: '必要条件：必须涉及 H2O2（含 H 2 O 2 这种带空格写法）' }]
@@ -466,7 +466,20 @@ async function main() {
   });
 
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, 'draft.json'), JSON.stringify(drafted, null, 2) + '\n', 'utf8');
+  // --into 时不要覆盖 draft.json：那会把版本重置成 v1，
+  // 而已有的 draft-v2 在版本序上更大，工具就会一直读旧的。
+  // 按「文件名版本 = 历史顺序」这条约定，接着往上写。
+  const draftName = (() => {
+    const existing = fs.existsSync(outDir)
+      ? fs.readdirSync(outDir)
+          .map((n) => n.match(/^draft(?:-v(\d+))?\.json$/))
+          .filter(Boolean)
+          .map((m) => (m[1] ? Number(m[1]) : 1))
+      : [];
+    const next = existing.length ? Math.max(...existing) + 1 : 1;
+    return next <= 1 ? 'draft.json' : `draft-v${next}.json`;
+  })();
+  fs.writeFileSync(path.join(outDir, draftName), JSON.stringify(drafted, null, 2) + '\n', 'utf8');
 
   // 来历与口径：每份产物旁边都要能回答「从哪来、按什么筛」。
   const provenance = make({
@@ -485,7 +498,7 @@ async function main() {
       '引文网络没查——学姐说的「一定要看参考文献」就是这个缺口',
     ],
   });
-  record(outDir, 'draft.json', provenance);
+  record(outDir, draftName, provenance);
   record(outDir, 'review-queue.csv', {
     ...provenance,
     tool: 'bench/start.mjs',
@@ -534,7 +547,7 @@ async function main() {
     console.log(`  ${String(count).padStart(3)} 篇  ${why}`);
   }
   console.log(`\n产出：`);
-  console.log(`  packs/${ID}/draft.json        判据草案`);
+  console.log(`  packs/${ID}/${draftName}        判据草案`);
   console.log(`  packs/${ID}/intake.md         你给的四个答案（存档）`);
   console.log(`  packs/${ID}/review-queue.csv  ${picked.length} 篇待标注（最后一列 verdict 填 2/0/1）`);
   console.log(`\n下一步：lab 里逐篇标，标完回来说一句，它据此改判据——下次会少问你几篇。`);

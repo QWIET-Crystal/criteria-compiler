@@ -243,7 +243,11 @@ export function evaluate(criteria, text, parts = {}) {
   });
 
   // 把 required 补到每条结果上（判据定义里有，结果里也必须有，否则调用方看不到）。
-  return evaluated.map((result, i) => ({ ...result, required: Boolean(criteria?.[i]?.required) }));
+  return evaluated.map((result, i) => ({
+    ...result,
+    required: Boolean(criteria?.[i]?.required),
+    scope: Boolean(criteria?.[i]?.scope),
+  }));
 }
 
 /**
@@ -290,18 +294,26 @@ export function decide(criteria, text, parts = {}) {
   // 没给 required 就退回老行为（看耦合证据），保证旧调用方不受影响。
   const required = results.filter((r) => r.required);
   const requiredMet = required.filter((r) => r.matched);
+  // 范围条件（scope）：失败不等于「拿不准」，而是「不属于这次综述」。
+  // 这两件事必须分开——「不纳入」和「不算」混成一个档，账就永远算不清。
+  const scope = required.filter((r) => r.scope);
+  const scopeFailed = scope.filter((r) => !r.matched);
 
   let verdict;
-  if (violated) verdict = '不算';
-  else if (required.length) {
-    if (requiredMet.length === required.length) verdict = '算';
-    else if (requiredMet.length > 0) verdict = '疑似';
-    else verdict = '不算';
-  } else if (strong) verdict = '算';
-  else if (weak) verdict = '疑似';
-  else verdict = '不算';
+  let verdictBasis = '';
+  if (violated) { verdict = '不算'; verdictBasis = '踩到排除信号'; }
+  else if (scopeFailed.length) {
+    verdict = '不算';
+    verdictBasis = `范围外：${scopeFailed.map((r) => r.id).join('+')} 不满足`;
+  } else if (required.length) {
+    if (requiredMet.length === required.length) { verdict = '算'; verdictBasis = '准入条件全满足'; }
+    else if (requiredMet.length > 0) { verdict = '疑似'; verdictBasis = '准入条件只满足一部分'; }
+    else { verdict = '不算'; verdictBasis = '准入条件全不满足'; }
+  } else if (strong) { verdict = '算'; verdictBasis = '共现判据命中'; }
+  else if (weak) { verdict = '疑似'; verdictBasis = '只有泛词命中'; }
+  else { verdict = '不算'; verdictBasis = '没有任何正向判据命中'; }
 
-  return { verdict, results, violated: Boolean(violated), strong, weak, positive, required, requiredMet };
+  return { verdict, verdictBasis, results, violated: Boolean(violated), strong, weak, positive, required, requiredMet, scope, scopeFailed };
 }
 
 /**

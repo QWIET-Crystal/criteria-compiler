@@ -93,13 +93,14 @@
       "id": "material",
       "kind": "any",
       "required": true,
+      "scope": true,
       "terms": [
         "covalent organic framework",
         "COF",
         "CTF",
         "covalent organic frameworks"
       ],
-      "note": "必要条件：必须涉及 COF 骨架（姊妹体系不算）"
+      "note": "范围条件：必须涉及 COF 骨架。不满足 = 不属于本综述，不是「拿不准」"
     },
     {
       "id": "object",
@@ -359,7 +360,7 @@
   "history": [
     {
       "version": 1,
-      "at": "2026-11-19T09:14:49.421Z",
+      "at": "2026-12-02T10:12:43.444Z",
       "by": "start.mjs",
       "what": "起草",
       "why": "来自 3 篇正例、1 篇反例；11 个区分词",
@@ -372,13 +373,14 @@
             "id": "material",
             "kind": "any",
             "required": true,
+            "scope": true,
             "terms": [
               "covalent organic framework",
               "COF",
               "CTF",
               "covalent organic frameworks"
             ],
-            "note": "必要条件：必须涉及 COF 骨架（姊妹体系不算）"
+            "note": "范围条件：必须涉及 COF 骨架。不满足 = 不属于本综述，不是「拿不准」"
           },
           {
             "id": "object",
