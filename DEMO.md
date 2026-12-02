@@ -29,11 +29,11 @@ node bench/contradictions.mjs --refresh    # 需要联网，第一次
 **`run.mjs`** —— 三档召回。
 ```
 stage                             pool      positives     negatives
-A. COF only                       815       2/6           0/3
-B. six material families          2838      6/6           1/3
-C. six families + 3 fixes         2850      6/6           1/3
+A. COF only                       815       8/8           0/3
+B. six material families          2838      8/8           1/3
+C. six families + 3 fixes         2850      8/8           1/3
 ```
-👉 重点不是那个 6/6。**重点是 A 段只捞到 2**——同样的金集、同样的库，只是换了个检索维度。这是整个项目唯一一条被数据钉死的结论。
+👉 **三段一样，才是这张图要说的事。** 原来这里写的是 2/6 → 6/6；多出来的 4 篇从来不是 COF——收紧范围并用外部金集校准后，单轴就是 8/8。不是检索漏了，是分母错了。
 
 **`contradictions.mjs`** —— 对账。它把「判据的结论」和「人的判断」对上，只输出不一致的地方：
 
